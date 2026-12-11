@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helpdesk &amp; Pengaduan Layanan — Portal Pelapor</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --pastel-bg: #f5f7fb;
+      --pastel-card: #ffffff;
+      --pastel-primary: #5b7cfa;
+      --pastel-primary-soft: #eef2ff;
+      --pastel-border: #e3e8f0;
+    }
+    body {
+      background-color: var(--pastel-bg);
+      color: #2d3748;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .navbar-pastel {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--pastel-border);
+    }
+    .card-pastel {
+      background-color: var(--pastel-card);
+      border: 1px solid var(--pastel-border);
+      border-radius: 1rem;
+      box-shadow: 0 4px 16px rgba(91, 124, 250, 0.06);
+    }
+    .btn-pastel-primary {
+      background-color: var(--pastel-primary);
+      border-color: var(--pastel-primary);
+      color: #ffffff;
+    }
+    .btn-pastel-primary:hover {
+      background-color: #4666e5;
+      border-color: #4666e5;
+      color: #ffffff;
+    }
+    .nav-pills .nav-link.active {
+      background-color: var(--pastel-primary);
+    }
+    .nav-pills .nav-link {
+      color: #4a5568;
+      background-color: var(--pastel-primary-soft);
+    }
+    .timeline-list {
+      border-left: 3px solid #cbd5e1;
+      padding-left: 1.25rem;
+      margin-left: 0.5rem;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.15rem;
+    }
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1.65rem;
+      top: 0.35rem;
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      background-color: var(--pastel-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #cbd5e1;
+    }
+  </style>
+</head>
+<body data-page="reporter">
+  <nav class="navbar navbar-expand-lg navbar-pastel sticky-top">
+    <div class="container py-1">
+      <a class="navbar-brand fw-semibold text-primary" href="index.html">
+        <i class="bi bi-life-preserver me-2"></i>Helpdesk Layanan
+      </a>
+      <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-sm btn-pastel-primary">
+          <i class="bi bi-person-lines-fill me-1"></i>Portal Pelapor
+        </a>
+        <a href="dashboard.html" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-headset me-1"></i>Dashboard Agen
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="text-center mb-4">
+          <h1 class="h3 fw-bold mb-1">Sistem Helpdesk &amp; Pengaduan Layanan</h1>
+          <p class="text-muted mb-0">
+            Ajukan keluhan baru atau pantau progres tiket Anda secara real-time.
+          </p>
+        </div>
+
+        <ul class="nav nav-pills justify-content-center gap-2 mb-4" id="portalTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active px-4"
+              id="submit-tab"
+              data-bs-toggle="pill"
+              data-bs-target="#submitPane"
+              type="button"
+              role="tab"
+            >
+              <i class="bi bi-plus-circle me-1"></i>Buat Pengaduan Baru
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link px-4"
+              id="track-tab"
+              data-bs-toggle="pill"
+              data-bs-target="#trackPane"
+              type="button"
+              role="tab"
+            >
+              <i class="bi bi-search me-1"></i>Lacak Status Tiket
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Tab 1: Form Pengajuan Keluhan -->
+          <div class="tab-pane fade show active" id="submitPane" role="tabpanel">
+            <div class="card card-pastel p-4 p-md-5">
+              <h2 class="h5 fw-semibold mb-3">Form Pengajuan Keluhan</h2>
+
+              <div id="createTicketAlert" class="d-none mb-3"></div>
+
+              <form id="createTicketForm" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="reporterName" class="form-label fw-medium">Nama Pelapor</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="reporterName"
+                      placeholder="Contoh: Siti Aminah"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="reporterContact" class="form-label fw-medium">Kontak / Email</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="reporterContact"
+                      placeholder="Contoh: siti@example.com / 0812xxxx"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="ticketCategory" class="form-label fw-medium">Kategori Layanan</label>
+                    <select class="form-select" id="ticketCategory" required>
+                      <option value="">Pilih kategori...</option>
+                      <option value="Jaringan &amp; Internet">Jaringan &amp; Internet</option>
+                      <option value="Perangkat Keras (Hardware)">Perangkat Keras (Hardware)</option>
+                      <option value="Aplikasi &amp; Sistem">Aplikasi &amp; Sistem</option>
+                      <option value="Akun &amp; Akses">Akun &amp; Akses</option>
+                      <option value="Lainnya">Lainnya</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="ticketTitle" class="form-label fw-medium">Judul Keluhan</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="ticketTitle"
+                      placeholder="Ringkasan singkat masalah"
+                      required
+                    />
+                  </div>
+                  <div class="col-12">
+                    <label for="ticketDescription" class="form-label fw-medium">Deskripsi Detail</label>
+                    <textarea
+                      class="form-control"
+                      id="ticketDescription"
+                      rows="4"
+                      placeholder="Jelaskan kronologi, lokasi, atau pesan error yang muncul..."
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                  <button type="submit" class="btn btn-pastel-primary px-4" id="submitTicketBtn">
+                    <i class="bi bi-send me-1"></i>Kirim Pengaduan
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tab 2: Pencarian & Pelacakan Tiket -->
+          <div class="tab-pane fade" id="trackPane" role="tabpanel">
+            <div class="card card-pastel p-4 p-md-5">
+              <h2 class="h5 fw-semibold mb-3">Pencarian &amp; Pelacakan Tiket</h2>
+
+              <form id="trackTicketForm" class="row g-2 mb-4">
+                <div class="col-sm-9">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="trackTicketCode"
+                    placeholder="Masukkan kode tiket (contoh: TKT-20261211-XXXX)"
+                    required
+                  />
+                </div>
+                <div class="col-sm-3 d-grid">
+                  <button type="submit" class="btn btn-pastel-primary">
+                    <i class="bi bi-search me-1"></i>Lacak Tiket
+                  </button>
+                </div>
+              </form>
+
+              <div id="trackTicketAlert" class="d-none mb-3"></div>
+
+              <div id="trackTicketResult" class="d-none">
+                <div class="border rounded-3 p-3 p-md-4 bg-light-subtle mb-4">
+                  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                      <span class="text-muted small d-block">Kode Tiket</span>
+                      <h3 class="h5 fw-bold mb-0" id="resultTicketCode"></h3>
+                    </div>
+                    <div id="resultStatusBadge"></div>
+                  </div>
+                  <hr />
+                  <h4 class="h6 fw-semibold mb-1" id="resultTicketTitle"></h4>
+                  <p class="text-muted small mb-3" id="resultTicketDescription"></p>
+                  <div class="row g-2 small">
+                    <div class="col-sm-6">
+                      <span class="text-muted">Pelapor:</span>
+                      <span class="fw-medium" id="resultReporter"></span>
+                    </div>
+                    <div class="col-sm-6">
+                      <span class="text-muted">Kategori:</span>
+                      <span class="fw-medium" id="resultCategory"></span>
+                    </div>
+                    <div class="col-sm-6">
+                      <span class="text-muted">Agen Penangan:</span>
+                      <span class="fw-medium" id="resultAgent"></span>
+                    </div>
+                    <div class="col-sm-6">
+                      <span class="text-muted">Diperbarui:</span>
+                      <span class="fw-medium" id="resultUpdatedAt"></span>
+                    </div>
+                  </div>
+                  <div id="resultResolutionBox" class="alert alert-success mt-3 mb-0 d-none">
+                    <strong>Catatan Penyelesaian:</strong>
+                    <div id="resultResolutionNote" class="mt-1"></div>
+                  </div>
+                </div>
+
+                <h4 class="h6 fw-semibold mb-3">
+                  <i class="bi bi-clock-history me-1"></i>Riwayat Aktivitas Tiket
+                </h4>
+                <div id="resultTimeline" class="timeline-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

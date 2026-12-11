@@ -17,15 +17,15 @@
 - [x] Verifikasi seluruh endpoint melalui Swagger UI (`/docs`).
 
 ## Fase 3: Antarmuka Pengguna (Frontend 3-Tier)
-- [ ] Buat `frontend/index.html` dengan Bootstrap 5 (tema pastel/bersih) berisi tab/bagian:
-  - [ ] Form Pengajuan Keluhan Baru (menampilkan alert nomor tiket unik setelah berhasil submit).
-  - [ ] Pencarian & Pelacakan Status Tiket (menampilkan badge status dan timeline riwayat `ticket_logs`).
-- [ ] Buat `frontend/dashboard.html` untuk Agen Helpdesk:
-  - [ ] Dropdown pemilihan identitas Agen yang sedang aktif login/bertugas.
-  - [ ] Tabel daftar tiket masuk dengan filter status.
-  - [ ] Tombol "Ambil Tiket" pada tiket `OPEN` dengan penanganan alert error yang jelas jika menerima `HTTP 409 Conflict`.
-  - [ ] Modal/Form update status ke `RESOLVED` (dengan catatan penyelesaian) dan `CLOSED`.
-- [ ] Hubungkan seluruh interaksi UI ke REST API menggunakan `frontend/js/app.js`.
+- [x] Buat `frontend/index.html` dengan Bootstrap 5 (tema pastel/bersih) berisi tab/bagian:
+  - [x] Form Pengajuan Keluhan Baru (menampilkan alert nomor tiket unik setelah berhasil submit).
+  - [x] Pencarian & Pelacakan Status Tiket (menampilkan badge status dan timeline riwayat `ticket_logs`).
+- [x] Buat `frontend/dashboard.html` untuk Agen Helpdesk:
+  - [x] Dropdown pemilihan identitas Agen yang sedang aktif login/bertugas.
+  - [x] Tabel daftar tiket masuk dengan filter status.
+  - [x] Tombol "Ambil Tiket" pada tiket `OPEN` dengan penanganan alert error yang jelas jika menerima `HTTP 409 Conflict`.
+  - [x] Modal/Form update status ke `RESOLVED` (dengan catatan penyelesaian) dan `CLOSED`.
+- [x] Hubungkan seluruh interaksi UI ke REST API menggunakan `frontend/js/app.js`.
 
 ## Fase 4: Pengujian Edge Case & Concurrency (The 30% Hard Problem)
 - [ ] Buat skrip `tests/test_concurrency.py` menggunakan `asyncio` dan `httpx.AsyncClient`.

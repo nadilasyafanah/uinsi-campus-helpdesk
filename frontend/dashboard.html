@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Agen Helpdesk — Sistem Pengaduan Layanan</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --pastel-bg: #f5f7fb;
+      --pastel-card: #ffffff;
+      --pastel-primary: #5b7cfa;
+      --pastel-border: #e3e8f0;
+    }
+    body {
+      background-color: var(--pastel-bg);
+      color: #2d3748;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .navbar-pastel {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--pastel-border);
+    }
+    .card-pastel {
+      background-color: var(--pastel-card);
+      border: 1px solid var(--pastel-border);
+      border-radius: 1rem;
+      box-shadow: 0 4px 16px rgba(91, 124, 250, 0.06);
+    }
+    .btn-pastel-primary {
+      background-color: var(--pastel-primary);
+      border-color: var(--pastel-primary);
+      color: #ffffff;
+    }
+    .btn-pastel-primary:hover {
+      background-color: #4666e5;
+      border-color: #4666e5;
+      color: #ffffff;
+    }
+    .table thead th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body data-page="dashboard">
+  <nav class="navbar navbar-expand-lg navbar-pastel sticky-top">
+    <div class="container py-1">
+      <a class="navbar-brand fw-semibold text-primary" href="index.html">
+        <i class="bi bi-life-preserver me-2"></i>Helpdesk Layanan
+      </a>
+      <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-person-lines-fill me-1"></i>Portal Pelapor
+        </a>
+        <a href="dashboard.html" class="btn btn-sm btn-pastel-primary">
+          <i class="bi bi-headset me-1"></i>Dashboard Agen
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Dashboard Antrean Agen</h1>
+        <p class="text-muted mb-0">
+          Pilih identitas agen yang bertugas, klaim tiket OPEN, dan perbarui progres penyelesaian.
+        </p>
+      </div>
+      <div class="card card-pastel px-3 py-2">
+        <div class="d-flex align-items-center gap-2">
+          <label for="activeAgentSelect" class="form-label mb-0 fw-semibold small text-nowrap">
+            <i class="bi bi-person-badge me-1 text-primary"></i>Agen Aktif:
+          </label>
+          <select id="activeAgentSelect" class="form-select form-select-sm" style="min-width: 220px;">
+            <option value="">Memuat daftar agen...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboardAlert" class="d-none mb-3"></div>
+
+    <div class="card card-pastel p-3 p-md-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <label for="statusFilterSelect" class="form-label mb-0 fw-medium small">Filter Status:</label>
+          <select id="statusFilterSelect" class="form-select form-select-sm" style="width: auto;">
+            <option value="">Semua Status</option>
+            <option value="OPEN">OPEN</option>
+            <option value="IN_PROGRESS">IN_PROGRESS</option>
+            <option value="RESOLVED">RESOLVED</option>
+            <option value="CLOSED">CLOSED</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="refreshTicketsBtn">
+          <i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Kode Tiket</th>
+              <th>Keluhan</th>
+              <th>Pelapor</th>
+              <th>Kategori</th>
+              <th>Status</th>
+              <th>Agen Penangan</th>
+              <th class="text-end">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsTableBody">
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">Memuat daftar tiket...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Update Status ke RESOLVED -->
+  <div class="modal fade" id="resolveTicketModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header">
+          <h5 class="modal-title fw-semibold">
+            <i class="bi bi-check2-circle text-success me-1"></i>Selesaikan Tiket
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="resolveTicketForm">
+          <div class="modal-body">
+            <input type="hidden" id="resolveTicketId" />
+            <p class="small text-muted mb-2">
+              Tiket: <strong id="resolveTicketCodeLabel"></strong>
+            </p>
+            <div class="mb-3">
+              <label for="resolutionNoteInput" class="form-label fw-medium">
+                Catatan Penyelesaian <span class="text-danger">*</span>
+              </label>
+              <textarea
+                class="form-control"
+                id="resolutionNoteInput"
+                rows="3"
+                minlength="5"
+                placeholder="Tuliskan tindakan penyelesaian (minimal 5 karakter)..."
+                required
+              ></textarea>
+            </div>
+            <div id="resolveModalAlert" class="d-none"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check-lg me-1"></i>Tandai RESOLVED
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
