@@ -28,7 +28,7 @@
 - [x] Hubungkan seluruh interaksi UI ke REST API menggunakan `frontend/js/app.js`.
 
 ## Fase 4: Pengujian Edge Case & Concurrency (The 30% Hard Problem)
-- [ ] Buat skrip `tests/test_concurrency.py` menggunakan `asyncio` dan `httpx.AsyncClient`.
-- [ ] Skenario 1: Buat 1 tiket baru via API, lalu tembakkan 5 request `POST /claim` secara bersamaan dari 5 agen berbeda. Pastikan hasil cetakan terminal membuktikan tepat 1 request sukses (`200`) dan 4 request ditolak (`409`).
-- [ ] Skenario 2: Uji coba transisi status ilegal (`OPEN` langsung ke `CLOSED`) dan pastikan API mengembalikan status `400`.
-- [ ] Perbarui seluruh checklist di `TASKS.md` setelah pengujian berhasil.
+- [x] Buat skrip `tests/test_concurrency.py` menggunakan `asyncio` dan `httpx.AsyncClient`.
+- [x] Skenario 1: Buat 1 tiket baru via API, lalu tembakkan 5 request `POST /claim` secara bersamaan dari 5 agen berbeda. Pastikan hasil cetakan terminal membuktikan tepat 1 request sukses (`200`) dan 4 request ditolak (`409`).
+- [x] Skenario 2: Uji coba transisi status ilegal (`OPEN` langsung ke `CLOSED`) dan pastikan API mengembalikan status `400`.
+- [x] Perbarui seluruh checklist di `TASKS.md` setelah pengujian berhasil.

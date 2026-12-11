@@ -41,30 +41,47 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def seed_default_agents(db: Session) -> None:
-    """Seed at least 3 default helpdesk agents if the agents table is empty."""
+    """Seed default helpdesk agents (at least 3, 5 total) if missing."""
     from app.models import Agent
 
-    if db.query(Agent).count() > 0:
+    default_agents = [
+        {
+            "name": "Andi Pratama",
+            "email": "andi.pratama@helpdesk.local",
+            "department": "IT Support",
+        },
+        {
+            "name": "Budi Santoso",
+            "email": "budi.santoso@helpdesk.local",
+            "department": "Network & Infrastructure",
+        },
+        {
+            "name": "Citra Lestari",
+            "email": "citra.lestari@helpdesk.local",
+            "department": "Application Support",
+        },
+        {
+            "name": "Dewi Anggraini",
+            "email": "dewi.anggraini@helpdesk.local",
+            "department": "Security & Access",
+        },
+        {
+            "name": "Eko Wijaya",
+            "email": "eko.wijaya@helpdesk.local",
+            "department": "Hardware & Device",
+        },
+    ]
+
+    existing_emails = {email for (email,) in db.query(Agent.email).all()}
+    new_agents = [
+        Agent(**agent_data)
+        for agent_data in default_agents
+        if agent_data["email"] not in existing_emails
+    ]
+    if not new_agents:
         return
 
-    default_agents = [
-        Agent(
-            name="Andi Pratama",
-            email="andi.pratama@helpdesk.local",
-            department="IT Support",
-        ),
-        Agent(
-            name="Budi Santoso",
-            email="budi.santoso@helpdesk.local",
-            department="Network & Infrastructure",
-        ),
-        Agent(
-            name="Citra Lestari",
-            email="citra.lestari@helpdesk.local",
-            department="Application Support",
-        ),
-    ]
-    db.add_all(default_agents)
+    db.add_all(new_agents)
     db.commit()
 
 
