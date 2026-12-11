@@ -1,20 +1,20 @@
 # TASKS.md — Rencana Eksekusi Bertahap (Sprint Backlog)
 
 ## Fase 1: Setup Proyek & Layer Database
-- [ ] Inisialisasi struktur folder `backend/`, `frontend/`, dan `tests/` sesuai `ARCHITECTURE.md`.
-- [ ] Buat `backend/requirements.txt` berisi `fastapi`, `uvicorn`, `sqlalchemy`, `pydantic`, dan `httpx`.
-- [ ] Konfigurasi koneksi SQLite di `backend/app/database.py`.
-- [ ] Implementasikan model ORM (`Agent`, `Ticket`, `TicketLog`) di `backend/app/models.py` lengkap dengan kolom `version` untuk concurrency control.
-- [ ] Buat fungsi *seeding* otomatis saat startup aplikasi agar tersedia minimal 3 data agen helpdesk default (misal: "Andi Pratama", "Budi Santoso", "Citra Lestari").
+- [x] Inisialisasi struktur folder `backend/`, `frontend/`, dan `tests/` sesuai `ARCHITECTURE.md`.
+- [x] Buat `backend/requirements.txt` berisi `fastapi`, `uvicorn`, `sqlalchemy`, `pydantic`, dan `httpx`.
+- [x] Konfigurasi koneksi SQLite di `backend/app/database.py`.
+- [x] Implementasikan model ORM (`Agent`, `Ticket`, `TicketLog`) di `backend/app/models.py` lengkap dengan kolom `version` untuk concurrency control.
+- [x] Buat fungsi *seeding* otomatis saat startup aplikasi agar tersedia minimal 3 data agen helpdesk default (misal: "Andi Pratama", "Budi Santoso", "Citra Lestari").
 
 ## Fase 2: Business Logic & REST API Endpoints
-- [ ] Definisikan skema request dan response Pydantic di `backend/app/schemas.py`.
-- [ ] Implementasikan `ticket_service.py` dengan logika:
-  - [ ] Pembuatan tiket baru + generator `ticket_code` unik + pencatatan log awal.
-  - [ ] Klaim tiket menggunakan *atomic conditional update* (`version` check) yang memicu `HTTP 409 Conflict` bila terjadi tabrakan.
-  - [ ] Validasi transisi *State Machine* (`OPEN` -> `IN_PROGRESS` -> `RESOLVED` -> `CLOSED`) yang memicu `HTTP 400 Bad Request` jika melompat.
-- [ ] Buat endpoint REST API di `backend/app/routers/tickets.py` dan hubungkan ke `backend/app/main.py` dengan konfigurasi CORS.
-- [ ] Verifikasi seluruh endpoint melalui Swagger UI (`/docs`).
+- [x] Definisikan skema request dan response Pydantic di `backend/app/schemas.py`.
+- [x] Implementasikan `ticket_service.py` dengan logika:
+  - [x] Pembuatan tiket baru + generator `ticket_code` unik + pencatatan log awal.
+  - [x] Klaim tiket menggunakan *atomic conditional update* (`version` check) yang memicu `HTTP 409 Conflict` bila terjadi tabrakan.
+  - [x] Validasi transisi *State Machine* (`OPEN` -> `IN_PROGRESS` -> `RESOLVED` -> `CLOSED`) yang memicu `HTTP 400 Bad Request` jika melompat.
+- [x] Buat endpoint REST API di `backend/app/routers/tickets.py` dan hubungkan ke `backend/app/main.py` dengan konfigurasi CORS.
+- [x] Verifikasi seluruh endpoint melalui Swagger UI (`/docs`).
 
 ## Fase 3: Antarmuka Pengguna (Frontend 3-Tier)
 - [ ] Buat `frontend/index.html` dengan Bootstrap 5 (tema pastel/bersih) berisi tab/bagian:
