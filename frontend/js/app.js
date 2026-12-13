@@ -1,5 +1,7 @@
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 const ACTIVE_AGENT_STORAGE_KEY = "helpdeskActiveAgentId";
+const AGENT_AUTH_STORAGE_KEY = "helpdeskAgentAuthenticated";
+const AGENT_ACCESS_PIN = "2026";
 
 const STATUS_BADGE_MAP = {
   OPEN: "bg-primary-subtle text-primary border border-primary-subtle",
@@ -7,6 +9,9 @@ const STATUS_BADGE_MAP = {
   RESOLVED: "bg-success-subtle text-success border border-success-subtle",
   CLOSED: "bg-secondary-subtle text-secondary border border-secondary-subtle",
 };
+
+let resolveModalInstance = null;
+let dashboardDataLoaded = false;
 
 function escapeHtml(value) {
   if (value === null || value === undefined) {
@@ -34,7 +39,140 @@ function formatDateTime(isoString) {
 function renderStatusBadge(status) {
   const badgeClass =
     STATUS_BADGE_MAP[status] || "bg-light text-dark border";
-  return `<span class="badge rounded-pill px-3 py-2 ${badgeClass}">${escapeHtml(status)}</span>`;
+  return `<span class="badge rounded-pill px-3 py-2 status-pill ${badgeClass}">${escapeHtml(status)}</span>`;
+}
+
+function getSlaStatus(ticket) {
+  if (ticket.status === "RESOLVED" || ticket.status === "CLOSED") {
+    return {
+      label: "Sesuai SLA",
+      badgeClass: "bg-success-subtle text-success border border-success-subtle",
+      icon: "bi-check-circle-fill",
+    };
+  }
+
+  const createdMs = new Date(ticket.created_at).getTime();
+  const elapsedMinutes = Number.isFinite(createdMs)
+    ? Math.max(0, (Date.now() - createdMs) / 60000)
+    : 0;
+
+  if (ticket.status === "OPEN") {
+    if (elapsedMinutes <= 15) {
+      return {
+        label: "Sesuai SLA",
+        badgeClass: "bg-success-subtle text-success border border-success-subtle",
+        icon: "bi-clock-fill",
+      };
+    }
+    return {
+      label: "Perhatian SLA (OPEN)",
+      badgeClass: "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+      icon: "bi-exclamation-triangle-fill",
+    };
+  }
+
+  if (elapsedMinutes <= 240) {
+    return {
+      label: "Sesuai SLA",
+      badgeClass: "bg-success-subtle text-success border border-success-subtle",
+      icon: "bi-clock-fill",
+    };
+  }
+
+  return {
+    label: "Perhatian SLA",
+    badgeClass: "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+    icon: "bi-exclamation-triangle-fill",
+  };
+}
+
+function renderSlaBadge(ticket) {
+  const sla = getSlaStatus(ticket);
+  return `<span class="badge rounded-pill px-2 py-1 status-pill ${sla.badgeClass}"><i class="bi ${sla.icon} me-1"></i>${escapeHtml(sla.label)}</span>`;
+}
+
+/* ==================== ANIMATIONS (GSAP ENTRANCE ONLY) ==================== */
+
+function initEntranceAnimations() {
+  if (typeof gsap === "undefined") {
+    return;
+  }
+
+  const heroTargets = document.querySelectorAll(".hero-stagger");
+  if (heroTargets.length > 0) {
+    gsap.from(heroTargets, {
+      y: 18,
+      opacity: 0,
+      duration: 0.55,
+      stagger: 0.08,
+      ease: "power2.out",
+      clearProps: "transform,willChange",
+    });
+  }
+
+  const revealTargets = document.querySelectorAll(".scroll-reveal");
+  if (revealTargets.length > 0) {
+    gsap.from(revealTargets, {
+      y: 16,
+      opacity: 0,
+      duration: 0.5,
+      stagger: 0.06,
+      delay: 0.12,
+      ease: "power2.out",
+      clearProps: "transform,willChange",
+    });
+  }
+}
+
+function showToast(type, title, message) {
+  const container = document.getElementById("toastContainer");
+  if (!container) {
+    return;
+  }
+
+  const toastEl = document.createElement("div");
+  toastEl.className = `toast-glass toast-${type}`;
+  toastEl.innerHTML = `
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div>
+        <strong class="small d-block">${escapeHtml(title)}</strong>
+        <span class="small text-muted">${escapeHtml(message)}</span>
+      </div>
+      <button type="button" class="btn-close btn-sm" aria-label="Tutup"></button>
+    </div>
+  `;
+
+  const closeBtn = toastEl.querySelector(".btn-close");
+  const removeToast = () => {
+    if (typeof gsap !== "undefined") {
+      gsap.to(toastEl, {
+        x: 30,
+        opacity: 0,
+        duration: 0.25,
+        onComplete: () => toastEl.remove(),
+      });
+    } else {
+      toastEl.remove();
+    }
+  };
+
+  closeBtn.addEventListener("click", removeToast);
+  container.appendChild(toastEl);
+
+  if (typeof gsap !== "undefined") {
+    gsap.from(toastEl, {
+      x: 40,
+      opacity: 0,
+      duration: 0.35,
+      ease: "power2.out",
+    });
+  }
+
+  setTimeout(() => {
+    if (toastEl.isConnected) {
+      removeToast();
+    }
+  }, 4500);
 }
 
 function showAlert(containerId, type, messageHtml) {
@@ -42,11 +180,19 @@ function showAlert(containerId, type, messageHtml) {
   if (!container) {
     return;
   }
-  container.className = `alert alert-${type} alert-dismissible fade show`;
+  container.className = `alert alert-${type} alert-dismissible fade show rounded-4`;
   container.innerHTML = `
     <div>${messageHtml}</div>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
   `;
+
+  if (typeof gsap !== "undefined") {
+    gsap.fromTo(
+      container,
+      { y: -8, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }
+    );
+  }
 }
 
 function hideAlert(containerId) {
@@ -103,6 +249,31 @@ function initReporterPage() {
   }
 }
 
+async function copyTicketCode(ticketCode, buttonEl) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(ticketCode);
+    } else {
+      const tempInput = document.createElement("input");
+      tempInput.value = ticketCode;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      tempInput.remove();
+    }
+
+    if (buttonEl) {
+      buttonEl.innerHTML = '<i class="bi bi-check2 me-1"></i>Tersalin!';
+      setTimeout(() => {
+        buttonEl.innerHTML = '<i class="bi bi-clipboard me-1"></i>Salin Kode Tiket';
+      }, 2000);
+    }
+    showToast("success", "Kode Tiket Disalin", `${ticketCode} siap ditempel.`);
+  } catch {
+    showToast("warning", "Gagal Menyalin", "Silakan salin kode tiket secara manual.");
+  }
+}
+
 async function handleCreateTicket(event) {
   event.preventDefault();
   hideAlert("createTicketAlert");
@@ -143,10 +314,22 @@ async function handleCreateTicket(event) {
     showAlert(
       "createTicketAlert",
       "success",
-      `<strong>Pengaduan berhasil dikirim!</strong><br />
-       Nomor tiket unik Anda: <code class="fs-6 fw-bold">${escapeHtml(createdTicket.ticket_code)}</code><br />
-       <small class="text-muted">Simpan kode ini untuk melacak progres penanganan tiket Anda.</small>`
+      `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+         <div>
+           <strong>Pengaduan berhasil dikirim!</strong><br />
+           Nomor tiket unik Anda: <code class="fs-6 fw-bold">${escapeHtml(createdTicket.ticket_code)}</code>
+         </div>
+         <button
+           type="button"
+           class="btn btn-sm btn-outline-success"
+           onclick="copyTicketCode('${escapeHtml(createdTicket.ticket_code)}', this)"
+         >
+           <i class="bi bi-clipboard me-1"></i>Salin Kode Tiket
+         </button>
+       </div>
+       <small class="text-muted d-block mt-1">Simpan kode ini untuk melacak progres penanganan tiket Anda.</small>`
     );
+    showToast("success", "Tiket Terkirim", `Kode: ${createdTicket.ticket_code}`);
 
     const trackInput = document.getElementById("trackTicketCode");
     if (trackInput) {
@@ -158,6 +341,7 @@ async function handleCreateTicket(event) {
       "danger",
       `Gagal mengirim pengaduan: ${escapeHtml(error.message)}`
     );
+    showToast("danger", "Pengiriman Gagal", error.message);
   } finally {
     submitBtn.disabled = false;
   }
@@ -179,6 +363,14 @@ async function handleTrackTicket(event) {
     const ticket = await apiRequest(`/tickets/${encodeURIComponent(ticketCode)}`);
     renderTrackedTicket(ticket);
     resultBox.classList.remove("d-none");
+
+    if (typeof gsap !== "undefined") {
+      gsap.fromTo(
+        resultBox,
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }
+      );
+    }
   } catch (error) {
     resultBox.classList.add("d-none");
     const alertType = error.status === 404 ? "warning" : "danger";
@@ -195,6 +387,10 @@ function renderTrackedTicket(ticket) {
   document.getElementById("resultStatusBadge").innerHTML = renderStatusBadge(
     ticket.status
   );
+  const slaBadgeEl = document.getElementById("resultSlaBadge");
+  if (slaBadgeEl) {
+    slaBadgeEl.innerHTML = renderSlaBadge(ticket);
+  }
   document.getElementById("resultTicketTitle").textContent = ticket.title;
   document.getElementById("resultTicketDescription").textContent =
     ticket.description;
@@ -204,6 +400,10 @@ function renderTrackedTicket(ticket) {
   document.getElementById("resultAgent").textContent = ticket.assigned_agent
     ? `${ticket.assigned_agent.name} (${ticket.assigned_agent.department})`
     : "Belum ditangani agen";
+  const createdEl = document.getElementById("resultCreatedAt");
+  if (createdEl) {
+    createdEl.textContent = formatDateTime(ticket.created_at);
+  }
   document.getElementById("resultUpdatedAt").textContent = formatDateTime(
     ticket.updated_at
   );
@@ -243,7 +443,113 @@ function renderTrackedTicket(ticket) {
 
 /* ==================== AGENT DASHBOARD (dashboard.html) ==================== */
 
-let resolveModalInstance = null;
+function isAgentAuthenticated() {
+  return sessionStorage.getItem(AGENT_AUTH_STORAGE_KEY) === "true";
+}
+
+function lockDashboardGate() {
+  const overlay = document.getElementById("agentPinGateOverlay");
+  const wrapper = document.getElementById("dashboardWrapper");
+  const pinInput = document.getElementById("agentPinInput");
+  const pinError = document.getElementById("pinGateError");
+
+  if (wrapper) {
+    wrapper.classList.add("dashboard-locked");
+  }
+  if (pinError) {
+    pinError.classList.add("d-none");
+    pinError.textContent = "";
+  }
+  if (pinInput) {
+    pinInput.value = "";
+  }
+  if (overlay) {
+    overlay.classList.remove("d-none");
+    if (typeof gsap !== "undefined") {
+      gsap.fromTo(
+        overlay,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, ease: "power2.out" }
+      );
+    }
+  }
+  if (pinInput) {
+    setTimeout(() => pinInput.focus(), 100);
+  }
+}
+
+function unlockDashboardGate() {
+  const overlay = document.getElementById("agentPinGateOverlay");
+  const wrapper = document.getElementById("dashboardWrapper");
+
+  if (wrapper) {
+    wrapper.classList.remove("dashboard-locked");
+  }
+
+  const finishUnlock = () => {
+    if (overlay) {
+      overlay.classList.add("d-none");
+    }
+    if (!dashboardDataLoaded) {
+      dashboardDataLoaded = true;
+      loadAgents().then(loadTicketsTable);
+    } else {
+      loadTicketsTable();
+    }
+  };
+
+  if (overlay && typeof gsap !== "undefined" && !overlay.classList.contains("d-none")) {
+    gsap.to(overlay, {
+      opacity: 0,
+      duration: 0.25,
+      ease: "power2.in",
+      onComplete: finishUnlock,
+    });
+  } else {
+    finishUnlock();
+  }
+}
+
+function handleAgentPinSubmit(event) {
+  event.preventDefault();
+  const pinInput = document.getElementById("agentPinInput");
+  const pinError = document.getElementById("pinGateError");
+  const pinCard = document.getElementById("pinGateCard");
+  const enteredPin = pinInput ? pinInput.value.trim() : "";
+
+  if (enteredPin === AGENT_ACCESS_PIN) {
+    sessionStorage.setItem(AGENT_AUTH_STORAGE_KEY, "true");
+    if (pinError) {
+      pinError.classList.add("d-none");
+    }
+    unlockDashboardGate();
+    showToast("success", "Akses Diterima", "Selamat bertugas di Dashboard Agen.");
+    return;
+  }
+
+  if (pinError) {
+    pinError.textContent = "PIN petugas tidak valid. Silakan coba lagi.";
+    pinError.classList.remove("d-none");
+  }
+  if (pinInput) {
+    pinInput.value = "";
+    pinInput.focus();
+  }
+  if (pinCard && typeof gsap !== "undefined") {
+    gsap.fromTo(
+      pinCard,
+      { x: -10 },
+      {
+        x: 10,
+        duration: 0.06,
+        repeat: 5,
+        yoyo: true,
+        ease: "power1.inOut",
+        onComplete: () => gsap.set(pinCard, { x: 0 }),
+      }
+    );
+  }
+}
 
 function initDashboardPage() {
   const agentSelect = document.getElementById("activeAgentSelect");
@@ -251,9 +557,23 @@ function initDashboardPage() {
   const refreshBtn = document.getElementById("refreshTicketsBtn");
   const resolveForm = document.getElementById("resolveTicketForm");
   const resolveModalEl = document.getElementById("resolveTicketModal");
+  const pinForm = document.getElementById("agentPinForm");
+  const lockAgentBtn = document.getElementById("lockAgentBtn");
 
   if (resolveModalEl && window.bootstrap) {
     resolveModalInstance = new bootstrap.Modal(resolveModalEl);
+  }
+
+  if (pinForm) {
+    pinForm.addEventListener("submit", handleAgentPinSubmit);
+  }
+
+  if (lockAgentBtn) {
+    lockAgentBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(AGENT_AUTH_STORAGE_KEY);
+      lockDashboardGate();
+      showToast("warning", "Dashboard Dikunci", "Sesi agen telah dikunci.");
+    });
   }
 
   if (agentSelect) {
@@ -275,13 +595,38 @@ function initDashboardPage() {
     resolveForm.addEventListener("submit", handleResolveTicketSubmit);
   }
 
-  loadAgents().then(loadTicketsTable);
+  if (isAgentAuthenticated()) {
+    unlockDashboardGate();
+  } else {
+    lockDashboardGate();
+  }
 }
 
 function getActiveAgentId() {
   const select = document.getElementById("activeAgentSelect");
   const value = select ? Number(select.value) : 0;
   return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function updateDashboardStats(allTickets) {
+  const totalCount = allTickets.length;
+  const openCount = allTickets.filter((t) => t.status === "OPEN").length;
+  const inProgressCount = allTickets.filter((t) => t.status === "IN_PROGRESS").length;
+  const completedCount = allTickets.filter(
+    (t) => t.status === "RESOLVED" || t.status === "CLOSED"
+  ).length;
+
+  const setStat = (elementId, value) => {
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.textContent = String(value);
+    }
+  };
+
+  setStat("statTotalTickets", totalCount);
+  setStat("statOpenTickets", openCount);
+  setStat("statInProgressTickets", inProgressCount);
+  setStat("statCompletedTickets", completedCount);
 }
 
 async function loadAgents() {
@@ -326,13 +671,15 @@ async function loadTicketsTable() {
     return;
   }
 
-  const query = statusFilter
-    ? `/tickets?status=${encodeURIComponent(statusFilter)}`
-    : "/tickets";
-
   try {
-    const tickets = await apiRequest(query);
-    if (tickets.length === 0) {
+    const allTickets = await apiRequest("/tickets");
+    updateDashboardStats(allTickets);
+
+    const filteredTickets = statusFilter
+      ? allTickets.filter((ticket) => ticket.status === statusFilter)
+      : allTickets;
+
+    if (filteredTickets.length === 0) {
       tableBody.innerHTML = `
         <tr>
           <td colspan="7" class="text-center text-muted py-4">
@@ -344,7 +691,7 @@ async function loadTicketsTable() {
     }
 
     const activeAgentId = getActiveAgentId();
-    tableBody.innerHTML = tickets
+    tableBody.innerHTML = filteredTickets
       .map((ticket) => renderTicketRow(ticket, activeAgentId))
       .join("");
   } catch (error) {
@@ -369,7 +716,7 @@ function renderTicketRow(ticket, activeAgentId) {
     actionHtml = `
       <button
         type="button"
-        class="btn btn-sm btn-pastel-primary"
+        class="btn btn-sm btn-coral"
         onclick="claimTicket(${ticket.id})"
       >
         <i class="bi bi-hand-index-thumb me-1"></i>Ambil Tiket
@@ -392,7 +739,7 @@ function renderTicketRow(ticket, activeAgentId) {
       ? `
         <button
           type="button"
-          class="btn btn-sm btn-outline-secondary"
+          class="btn btn-sm btn-outline-plum"
           onclick="closeTicket(${ticket.id})"
         >
           <i class="bi bi-archive me-1"></i>Tutup Tiket
@@ -403,10 +750,13 @@ function renderTicketRow(ticket, activeAgentId) {
 
   return `
     <tr>
-      <td><code class="fw-semibold">${escapeHtml(ticket.ticket_code)}</code></td>
+      <td>
+        <code class="fw-semibold d-block">${escapeHtml(ticket.ticket_code)}</code>
+        <small class="text-muted">${formatDateTime(ticket.created_at)}</small>
+      </td>
       <td>
         <div class="fw-semibold">${escapeHtml(ticket.title)}</div>
-        <div class="small text-muted text-truncate" style="max-width: 260px;">
+        <div class="small text-muted text-truncate" style="max-width: 240px;">
           ${escapeHtml(ticket.description)}
         </div>
       </td>
@@ -415,7 +765,12 @@ function renderTicketRow(ticket, activeAgentId) {
         <div class="small text-muted">${escapeHtml(ticket.reporter_contact)}</div>
       </td>
       <td>${escapeHtml(ticket.category)}</td>
-      <td>${renderStatusBadge(ticket.status)}</td>
+      <td>
+        <div class="d-flex flex-column align-items-start gap-1">
+          ${renderStatusBadge(ticket.status)}
+          ${renderSlaBadge(ticket)}
+        </div>
+      </td>
       <td>${agentName}</td>
       <td class="text-end">${actionHtml}</td>
     </tr>
@@ -440,6 +795,7 @@ async function claimTicket(ticketId) {
       "success",
       `Tiket <strong>${escapeHtml(updated.ticket_code)}</strong> berhasil Anda klaim (status: <strong>IN_PROGRESS</strong>).`
     );
+    showToast("success", "Tiket Diklaim", `${updated.ticket_code} sedang Anda tangani.`);
     await loadTicketsTable();
   } catch (error) {
     if (error.status === 409) {
@@ -448,6 +804,7 @@ async function claimTicket(ticketId) {
         "danger",
         `<strong>Konflik Klaim (HTTP 409 Conflict):</strong> Tiket ini baru saja diambil oleh agen lain. Daftar antrean akan dimuat ulang.`
       );
+      showToast("danger", "HTTP 409 Conflict", "Tiket sudah diklaim agen lain.");
       await loadTicketsTable();
       return;
     }
@@ -456,6 +813,7 @@ async function claimTicket(ticketId) {
       "danger",
       `Gagal mengklaim tiket: ${escapeHtml(error.message)}`
     );
+    showToast("danger", "Klaim Gagal", error.message);
   }
 }
 
@@ -510,6 +868,7 @@ async function handleResolveTicketSubmit(event) {
       "success",
       `Tiket <strong>${escapeHtml(updated.ticket_code)}</strong> berhasil diperbarui ke status <strong>RESOLVED</strong>.`
     );
+    showToast("success", "Tiket Diselesaikan", `${updated.ticket_code} -> RESOLVED`);
     await loadTicketsTable();
   } catch (error) {
     showAlert(
@@ -541,6 +900,7 @@ async function closeTicket(ticketId) {
       "success",
       `Tiket <strong>${escapeHtml(updated.ticket_code)}</strong> telah ditutup (<strong>CLOSED</strong>).`
     );
+    showToast("success", "Tiket Ditutup", `${updated.ticket_code} -> CLOSED`);
     await loadTicketsTable();
   } catch (error) {
     showAlert(
@@ -548,10 +908,13 @@ async function closeTicket(ticketId) {
       "danger",
       `Gagal menutup tiket: ${escapeHtml(error.message)}`
     );
+    showToast("danger", "Gagal Menutup Tiket", error.message);
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initEntranceAnimations();
+
   const page = document.body.dataset.page;
   if (page === "reporter") {
     initReporterPage();

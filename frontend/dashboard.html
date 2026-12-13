@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Agen Helpdesk — Sistem Pengaduan Layanan</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 & Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
@@ -12,145 +22,426 @@
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
+
   <style>
     :root {
-      --pastel-bg: #f5f7fb;
-      --pastel-card: #ffffff;
-      --pastel-primary: #5b7cfa;
-      --pastel-border: #e3e8f0;
+      --bg-cream: #FDFBF7;
+      --bg-lavender: #F4EFFA;
+      --accent-plum: #5B4B8A;
+      --accent-plum-dark: #473970;
+      --accent-coral: #E07A5F;
+      --accent-coral-dark: #CC654B;
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(91, 75, 138, 0.14);
+      --text-main: #241E38;
+      --text-muted: #665E7A;
     }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      background-color: var(--pastel-bg);
-      color: #2d3748;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-cream) 0%, #F9F2F5 50%, var(--bg-lavender) 100%);
+      color: var(--text-main);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
     }
-    .navbar-pastel {
+
+    h1, h2, h3, h4, h5, .navbar-brand {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .ambient-blob {
+      position: fixed;
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #E8DFF5 0%, rgba(232, 223, 245, 0) 70%);
+      top: -100px;
+      right: -100px;
+    }
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #FDE2D8 0%, rgba(253, 226, 216, 0) 70%);
+      bottom: -80px;
+      left: -80px;
+    }
+
+    .navbar-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 20px rgba(91, 75, 138, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-stagger,
+    .scroll-reveal {
+      will-change: transform;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(91, 75, 138, 0.1);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .btn-plum {
+      background-color: var(--accent-plum);
+      border-color: var(--accent-plum);
+      color: #ffffff;
+      font-weight: 500;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-plum:hover, .btn-plum:focus {
+      background-color: var(--accent-plum-dark);
+      border-color: var(--accent-plum-dark);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(91, 75, 138, 0.25);
+    }
+
+    .btn-coral {
+      background-color: var(--accent-coral);
+      border-color: var(--accent-coral);
+      color: #ffffff;
+      font-weight: 600;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-coral:hover, .btn-coral:focus {
+      background-color: var(--accent-coral-dark);
+      border-color: var(--accent-coral-dark);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(224, 122, 95, 0.3);
+    }
+
+    .btn-outline-plum {
+      color: var(--accent-plum);
+      border-color: rgba(91, 75, 138, 0.35);
+      background: rgba(255, 255, 255, 0.6);
+      font-weight: 500;
+    }
+    .btn-outline-plum:hover {
+      background: var(--accent-plum);
+      border-color: var(--accent-plum);
+      color: #ffffff;
+    }
+
+    .form-control, .form-select {
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(91, 75, 138, 0.18);
+      border-radius: 0.75rem;
+      color: var(--text-main);
+    }
+    .form-control:focus, .form-select:focus {
       background-color: #ffffff;
-      border-bottom: 1px solid var(--pastel-border);
+      border-color: var(--accent-plum);
+      box-shadow: 0 0 0 0.2rem rgba(91, 75, 138, 0.16);
     }
-    .card-pastel {
-      background-color: var(--pastel-card);
-      border: 1px solid var(--pastel-border);
-      border-radius: 1rem;
-      box-shadow: 0 4px 16px rgba(91, 124, 250, 0.06);
-    }
-    .btn-pastel-primary {
-      background-color: var(--pastel-primary);
-      border-color: var(--pastel-primary);
-      color: #ffffff;
-    }
-    .btn-pastel-primary:hover {
-      background-color: #4666e5;
-      border-color: #4666e5;
-      color: #ffffff;
+
+    .table {
+      --bs-table-bg: transparent;
+      --bs-table-hover-bg: rgba(91, 75, 138, 0.04);
     }
     .table thead th {
-      background-color: #f8fafc;
-      color: #475569;
+      background-color: rgba(91, 75, 138, 0.06);
+      color: var(--accent-plum-dark);
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--glass-border);
+      padding-top: 0.85rem;
+      padding-bottom: 0.85rem;
     }
+    .table tbody td {
+      border-bottom: 1px solid rgba(91, 75, 138, 0.08);
+      padding-top: 0.9rem;
+      padding-bottom: 0.9rem;
+    }
+
+    /* Agent Access Gate Overlay */
+    .pin-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1060;
+      background: rgba(250, 247, 252, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .pin-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      box-shadow: 0 14px 36px rgba(91, 75, 138, 0.12);
+      padding: 2.25rem;
+      will-change: transform;
+    }
+
+    .dashboard-locked {
+      opacity: 0.25;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 1080;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 360px;
+      pointer-events: none;
+    }
+    .toast-glass {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--accent-plum);
+      border-radius: 0.9rem;
+      box-shadow: 0 8px 20px rgba(36, 30, 56, 0.1);
+      padding: 0.85rem 1rem;
+      will-change: transform;
+    }
+    .toast-glass.toast-success { border-left-color: #2f855a; }
+    .toast-glass.toast-danger { border-left-color: #c53030; }
+    .toast-glass.toast-warning { border-left-color: #b7791f; }
   </style>
 </head>
 <body data-page="dashboard">
-  <nav class="navbar navbar-expand-lg navbar-pastel sticky-top">
-    <div class="container py-1">
-      <a class="navbar-brand fw-semibold text-primary" href="index.html">
-        <i class="bi bi-life-preserver me-2"></i>Helpdesk Layanan
-      </a>
-      <div class="d-flex gap-2">
-        <a href="index.html" class="btn btn-sm btn-outline-secondary">
-          <i class="bi bi-person-lines-fill me-1"></i>Portal Pelapor
-        </a>
-        <a href="dashboard.html" class="btn btn-sm btn-pastel-primary">
-          <i class="bi bi-headset me-1"></i>Dashboard Agen
-        </a>
-      </div>
-    </div>
-  </nav>
+  <div class="ambient-blob blob-1"></div>
+  <div class="ambient-blob blob-2"></div>
 
-  <main class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-      <div>
-        <h1 class="h3 fw-bold mb-1">Dashboard Antrean Agen</h1>
-        <p class="text-muted mb-0">
-          Pilih identitas agen yang bertugas, klaim tiket OPEN, dan perbarui progres penyelesaian.
-        </p>
+  <div id="toastContainer" class="toast-stack"></div>
+
+  <!-- Agent Access Gate (PIN: 2026) -->
+  <div id="agentPinGateOverlay" class="pin-gate-overlay d-none" role="dialog" aria-modal="true" aria-labelledby="pinGateTitle">
+    <div id="pinGateCard" class="pin-gate-card text-center">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 60px; height: 60px; background: rgba(91, 75, 138, 0.12); color: var(--accent-plum); font-size: 1.6rem;">
+        <i class="bi bi-shield-lock"></i>
       </div>
-      <div class="card card-pastel px-3 py-2">
-        <div class="d-flex align-items-center gap-2">
-          <label for="activeAgentSelect" class="form-label mb-0 fw-semibold small text-nowrap">
-            <i class="bi bi-person-badge me-1 text-primary"></i>Agen Aktif:
-          </label>
-          <select id="activeAgentSelect" class="form-select form-select-sm" style="min-width: 220px;">
-            <option value="">Memuat daftar agen...</option>
-          </select>
+      <h2 id="pinGateTitle" class="h4 fw-bold mb-1">Akses Petugas Helpdesk</h2>
+      <p class="small mb-4" style="color: var(--text-muted);">
+        Masukkan PIN petugas untuk membuka Dashboard Antrean Agen.
+      </p>
+
+      <form id="agentPinForm" novalidate>
+        <div class="mb-3 text-start">
+          <label for="agentPinInput" class="form-label small fw-medium">PIN Petugas</label>
+          <input
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            class="form-control form-control-lg text-center fw-bold"
+            id="agentPinInput"
+            placeholder="••••"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <div id="pinGateError" class="alert alert-danger py-2 small d-none mb-3" role="alert"></div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-plum py-2">
+            <i class="bi bi-unlock me-1"></i>Buka Dashboard
+          </button>
+          <a href="index.html" class="btn btn-outline-plum py-2">
+            <i class="bi bi-arrow-left me-1"></i>Kembali ke Portal Pelapor
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboardWrapper">
+    <nav class="navbar navbar-expand-lg navbar-glass sticky-top">
+      <div class="container py-1">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" style="color: var(--accent-plum);" href="index.html">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white" style="width: 34px; height: 34px; background: var(--accent-plum);">
+            <i class="bi bi-life-preserver"></i>
+          </span>
+          Helpdesk Layanan
+        </a>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="index.html" class="btn btn-sm btn-outline-plum">
+            <i class="bi bi-person-lines-fill me-1"></i>Portal Pelapor
+          </a>
+          <a href="dashboard.html" class="btn btn-sm btn-plum">
+            <i class="bi bi-headset me-1"></i>Dashboard Agen
+          </a>
+          <button type="button" id="lockAgentBtn" class="btn btn-sm btn-coral">
+            <i class="bi bi-lock me-1"></i>Kunci / Keluar Agen
+          </button>
         </div>
       </div>
-    </div>
+    </nav>
 
-    <div id="dashboardAlert" class="d-none mb-3"></div>
-
-    <div class="card card-pastel p-3 p-md-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div class="d-flex align-items-center gap-2">
-          <label for="statusFilterSelect" class="form-label mb-0 fw-medium small">Filter Status:</label>
-          <select id="statusFilterSelect" class="form-select form-select-sm" style="width: auto;">
-            <option value="">Semua Status</option>
-            <option value="OPEN">OPEN</option>
-            <option value="IN_PROGRESS">IN_PROGRESS</option>
-            <option value="RESOLVED">RESOLVED</option>
-            <option value="CLOSED">CLOSED</option>
-          </select>
+    <main class="container py-4 py-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h1 class="h3 fw-bold mb-1 hero-stagger">Dashboard Antrean Agen</h1>
+          <p class="mb-0 hero-stagger" style="color: var(--text-muted);">
+            Pilih identitas agen yang bertugas, pantau SLA, klaim tiket OPEN, dan perbarui progres penyelesaian.
+          </p>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-primary" id="refreshTicketsBtn">
-          <i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang
-        </button>
+        <div class="glass-card px-3 py-2 hero-stagger">
+          <div class="d-flex align-items-center gap-2">
+            <label for="activeAgentSelect" class="form-label mb-0 fw-semibold small text-nowrap">
+              <i class="bi bi-person-badge me-1" style="color: var(--accent-plum);"></i>Agen Aktif:
+            </label>
+            <select id="activeAgentSelect" class="form-select form-select-sm" style="min-width: 230px;">
+              <option value="">Memuat daftar agen...</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead>
-            <tr>
-              <th>Kode Tiket</th>
-              <th>Keluhan</th>
-              <th>Pelapor</th>
-              <th>Kategori</th>
-              <th>Status</th>
-              <th>Agen Penangan</th>
-              <th class="text-end">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="ticketsTableBody">
-            <tr>
-              <td colspan="7" class="text-center text-muted py-4">Memuat daftar tiket...</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- 4 Kartu Ringkasan Statistik -->
+      <div class="row g-3 mb-4" id="statsCardsRow">
+        <div class="col-6 col-lg-3">
+          <div class="glass-card stat-card p-3 p-md-4 scroll-reveal">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="small fw-medium d-block" style="color: var(--text-muted);">Total Tiket</span>
+                <span class="h3 fw-bold mb-0" id="statTotalTickets">0</span>
+              </div>
+              <span class="stat-icon" style="background: rgba(91, 75, 138, 0.12); color: var(--accent-plum);">
+                <i class="bi bi-ticket-detailed"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="glass-card stat-card p-3 p-md-4 scroll-reveal">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="small fw-medium d-block" style="color: var(--text-muted);">Menunggu (OPEN)</span>
+                <span class="h3 fw-bold mb-0" style="color: var(--accent-coral-dark);" id="statOpenTickets">0</span>
+              </div>
+              <span class="stat-icon" style="background: rgba(224, 122, 95, 0.14); color: var(--accent-coral-dark);">
+                <i class="bi bi-hourglass-split"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="glass-card stat-card p-3 p-md-4 scroll-reveal">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="small fw-medium d-block" style="color: var(--text-muted);">Diproses (IN_PROGRESS)</span>
+                <span class="h3 fw-bold mb-0 text-warning-emphasis" id="statInProgressTickets">0</span>
+              </div>
+              <span class="stat-icon bg-warning-subtle text-warning-emphasis">
+                <i class="bi bi-gear-wide-connected"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="glass-card stat-card p-3 p-md-4 scroll-reveal">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="small fw-medium d-block" style="color: var(--text-muted);">Selesai (RESOLVED &amp; CLOSED)</span>
+                <span class="h3 fw-bold mb-0 text-success" id="statCompletedTickets">0</span>
+              </div>
+              <span class="stat-icon bg-success-subtle text-success">
+                <i class="bi bi-check2-all"></i>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </main>
+
+      <div id="dashboardAlert" class="d-none mb-3"></div>
+
+      <div class="glass-card p-3 p-md-4 scroll-reveal">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <label for="statusFilterSelect" class="form-label mb-0 fw-medium small">Filter Status:</label>
+            <select id="statusFilterSelect" class="form-select form-select-sm" style="width: auto;">
+              <option value="">Semua Status</option>
+              <option value="OPEN">OPEN</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="RESOLVED">RESOLVED</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-plum" id="refreshTicketsBtn">
+            <i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Kode &amp; Waktu</th>
+                <th>Keluhan</th>
+                <th>Pelapor</th>
+                <th>Kategori</th>
+                <th>Status &amp; SLA</th>
+                <th>Agen Penangan</th>
+                <th class="text-end">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsTableBody">
+              <tr>
+                <td colspan="7" class="text-center py-4" style="color: var(--text-muted);">Memuat daftar tiket...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
 
   <!-- Modal Update Status ke RESOLVED -->
   <div class="modal fade" id="resolveTicketModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow">
-        <div class="modal-header">
-          <h5 class="modal-title fw-semibold">
+      <div class="modal-content glass-card border-0 p-1">
+        <div class="modal-header border-bottom-0">
+          <h5 class="modal-title fw-bold">
             <i class="bi bi-check2-circle text-success me-1"></i>Selesaikan Tiket
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
         <form id="resolveTicketForm">
-          <div class="modal-body">
+          <div class="modal-body pt-0">
             <input type="hidden" id="resolveTicketId" />
-            <p class="small text-muted mb-2">
+            <p class="small mb-2" style="color: var(--text-muted);">
               Tiket: <strong id="resolveTicketCodeLabel"></strong>
             </p>
             <div class="mb-3">
-              <label for="resolutionNoteInput" class="form-label fw-medium">
+              <label for="resolutionNoteInput" class="form-label fw-medium small">
                 Catatan Penyelesaian <span class="text-danger">*</span>
               </label>
               <textarea
@@ -164,9 +455,9 @@
             </div>
             <div id="resolveModalAlert" class="d-none"></div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-success">
+          <div class="modal-footer border-top-0">
+            <button type="button" class="btn btn-outline-plum" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-coral">
               <i class="bi bi-check-lg me-1"></i>Tandai RESOLVED
             </button>
           </div>
@@ -175,7 +466,10 @@
     </div>
   </div>
 
+  <!-- Bootstrap 5 -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

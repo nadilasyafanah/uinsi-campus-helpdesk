@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Helpdesk &amp; Pengaduan Layanan — Portal Pelapor</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 & Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
@@ -12,80 +22,229 @@
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
+
   <style>
     :root {
-      --pastel-bg: #f5f7fb;
-      --pastel-card: #ffffff;
-      --pastel-primary: #5b7cfa;
-      --pastel-primary-soft: #eef2ff;
-      --pastel-border: #e3e8f0;
+      --bg-cream: #FDFBF7;
+      --bg-lavender: #F4EFFA;
+      --accent-plum: #5B4B8A;
+      --accent-plum-dark: #473970;
+      --accent-coral: #E07A5F;
+      --accent-coral-dark: #CC654B;
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(91, 75, 138, 0.14);
+      --text-main: #241E38;
+      --text-muted: #665E7A;
     }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      background-color: var(--pastel-bg);
-      color: #2d3748;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-cream) 0%, #F9F2F5 50%, var(--bg-lavender) 100%);
+      color: var(--text-main);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
     }
-    .navbar-pastel {
+
+    h1, h2, h3, h4, h5, .navbar-brand {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .ambient-blob {
+      position: fixed;
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #E8DFF5 0%, rgba(232, 223, 245, 0) 70%);
+      top: -100px;
+      left: -100px;
+    }
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #FDE2D8 0%, rgba(253, 226, 216, 0) 70%);
+      bottom: -80px;
+      right: -80px;
+    }
+
+    .navbar-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 20px rgba(91, 75, 138, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-stagger,
+    .scroll-reveal {
+      will-change: transform;
+    }
+
+    .btn-plum {
+      background-color: var(--accent-plum);
+      border-color: var(--accent-plum);
+      color: #ffffff;
+      font-weight: 500;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-plum:hover, .btn-plum:focus {
+      background-color: var(--accent-plum-dark);
+      border-color: var(--accent-plum-dark);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(91, 75, 138, 0.25);
+    }
+
+    .btn-coral {
+      background-color: var(--accent-coral);
+      border-color: var(--accent-coral);
+      color: #ffffff;
+      font-weight: 600;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-coral:hover, .btn-coral:focus {
+      background-color: var(--accent-coral-dark);
+      border-color: var(--accent-coral-dark);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(224, 122, 95, 0.3);
+    }
+
+    .btn-outline-plum {
+      color: var(--accent-plum);
+      border-color: rgba(91, 75, 138, 0.35);
+      background: rgba(255, 255, 255, 0.6);
+      font-weight: 500;
+    }
+    .btn-outline-plum:hover {
+      background: var(--accent-plum);
+      border-color: var(--accent-plum);
+      color: #ffffff;
+    }
+
+    .nav-pills-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--glass-border);
+      padding: 0.4rem;
+      border-radius: 999px;
+      display: inline-flex;
+      gap: 0.35rem;
+    }
+    .nav-pills-glass .nav-link {
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.55rem 1.35rem;
+      transition: all 0.25s ease;
+    }
+    .nav-pills-glass .nav-link.active {
+      background-color: var(--accent-plum);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(91, 75, 138, 0.25);
+    }
+
+    .form-control, .form-select {
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(91, 75, 138, 0.18);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      color: var(--text-main);
+    }
+    .form-control:focus, .form-select:focus {
       background-color: #ffffff;
-      border-bottom: 1px solid var(--pastel-border);
+      border-color: var(--accent-plum);
+      box-shadow: 0 0 0 0.2rem rgba(91, 75, 138, 0.16);
     }
-    .card-pastel {
-      background-color: var(--pastel-card);
-      border: 1px solid var(--pastel-border);
-      border-radius: 1rem;
-      box-shadow: 0 4px 16px rgba(91, 124, 250, 0.06);
+
+    .status-pill {
+      transition: transform 0.2s ease;
     }
-    .btn-pastel-primary {
-      background-color: var(--pastel-primary);
-      border-color: var(--pastel-primary);
-      color: #ffffff;
+    .status-pill:hover {
+      transform: scale(1.03);
     }
-    .btn-pastel-primary:hover {
-      background-color: #4666e5;
-      border-color: #4666e5;
-      color: #ffffff;
-    }
-    .nav-pills .nav-link.active {
-      background-color: var(--pastel-primary);
-    }
-    .nav-pills .nav-link {
-      color: #4a5568;
-      background-color: var(--pastel-primary-soft);
-    }
+
     .timeline-list {
-      border-left: 3px solid #cbd5e1;
-      padding-left: 1.25rem;
+      border-left: 3px solid rgba(91, 75, 138, 0.25);
+      padding-left: 1.35rem;
       margin-left: 0.5rem;
     }
     .timeline-item {
       position: relative;
-      margin-bottom: 1.15rem;
+      margin-bottom: 1.25rem;
     }
     .timeline-item::before {
       content: "";
       position: absolute;
-      left: -1.65rem;
-      top: 0.35rem;
-      width: 0.7rem;
-      height: 0.7rem;
+      left: -1.78rem;
+      top: 0.3rem;
+      width: 0.75rem;
+      height: 0.75rem;
       border-radius: 50%;
-      background-color: var(--pastel-primary);
+      background-color: var(--accent-coral);
       border: 2px solid #ffffff;
-      box-shadow: 0 0 0 2px #cbd5e1;
+      box-shadow: 0 0 0 2px rgba(91, 75, 138, 0.25);
     }
+
+    .toast-stack {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 1080;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 360px;
+      pointer-events: none;
+    }
+    .toast-glass {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--accent-plum);
+      border-radius: 0.9rem;
+      box-shadow: 0 8px 20px rgba(36, 30, 56, 0.1);
+      padding: 0.85rem 1rem;
+      will-change: transform;
+    }
+    .toast-glass.toast-success { border-left-color: #2f855a; }
+    .toast-glass.toast-danger { border-left-color: #c53030; }
+    .toast-glass.toast-warning { border-left-color: #b7791f; }
   </style>
 </head>
 <body data-page="reporter">
-  <nav class="navbar navbar-expand-lg navbar-pastel sticky-top">
+  <div class="ambient-blob blob-1"></div>
+  <div class="ambient-blob blob-2"></div>
+
+  <div id="toastContainer" class="toast-stack"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-glass sticky-top">
     <div class="container py-1">
-      <a class="navbar-brand fw-semibold text-primary" href="index.html">
-        <i class="bi bi-life-preserver me-2"></i>Helpdesk Layanan
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" style="color: var(--accent-plum);" href="index.html">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white" style="width: 34px; height: 34px; background: var(--accent-plum);">
+          <i class="bi bi-life-preserver"></i>
+        </span>
+        Helpdesk Layanan
       </a>
       <div class="d-flex gap-2">
-        <a href="index.html" class="btn btn-sm btn-pastel-primary">
+        <a href="index.html" class="btn btn-sm btn-plum">
           <i class="bi bi-person-lines-fill me-1"></i>Portal Pelapor
         </a>
-        <a href="dashboard.html" class="btn btn-sm btn-outline-secondary">
+        <a href="dashboard.html" class="btn btn-sm btn-outline-plum">
           <i class="bi bi-headset me-1"></i>Dashboard Agen
         </a>
       </div>
@@ -96,51 +255,61 @@
     <div class="row justify-content-center">
       <div class="col-lg-9">
         <div class="text-center mb-4">
-          <h1 class="h3 fw-bold mb-1">Sistem Helpdesk &amp; Pengaduan Layanan</h1>
-          <p class="text-muted mb-0">
-            Ajukan keluhan baru atau pantau progres tiket Anda secara real-time.
+          <span class="badge rounded-pill px-3 py-2 mb-3 hero-stagger" style="background: rgba(224, 122, 95, 0.14); color: var(--accent-coral-dark); border: 1px solid rgba(224, 122, 95, 0.25);">
+            <i class="bi bi-stars me-1"></i>Layanan Pengaduan Terpadu
+          </span>
+          <h1 class="display-6 fw-bold mb-2 hero-stagger">Sistem Helpdesk &amp; Pengaduan Layanan</h1>
+          <p class="mb-0 hero-stagger" style="color: var(--text-muted);">
+            Ajukan keluhan baru dengan cepat atau pantau progres penanganan tiket beserta indikator SLA secara real-time.
           </p>
         </div>
 
-        <ul class="nav nav-pills justify-content-center gap-2 mb-4" id="portalTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link active px-4"
-              id="submit-tab"
-              data-bs-toggle="pill"
-              data-bs-target="#submitPane"
-              type="button"
-              role="tab"
-            >
-              <i class="bi bi-plus-circle me-1"></i>Buat Pengaduan Baru
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link px-4"
-              id="track-tab"
-              data-bs-toggle="pill"
-              data-bs-target="#trackPane"
-              type="button"
-              role="tab"
-            >
-              <i class="bi bi-search me-1"></i>Lacak Status Tiket
-            </button>
-          </li>
-        </ul>
+        <div class="d-flex justify-content-center mb-4 hero-stagger">
+          <ul class="nav nav-pills-glass" id="portalTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link active"
+                id="submit-tab"
+                data-bs-toggle="pill"
+                data-bs-target="#submitPane"
+                type="button"
+                role="tab"
+              >
+                <i class="bi bi-plus-circle me-1"></i>Buat Pengaduan Baru
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link"
+                id="track-tab"
+                data-bs-toggle="pill"
+                data-bs-target="#trackPane"
+                type="button"
+                role="tab"
+              >
+                <i class="bi bi-search me-1"></i>Lacak Status Tiket
+              </button>
+            </li>
+          </ul>
+        </div>
 
         <div class="tab-content">
           <!-- Tab 1: Form Pengajuan Keluhan -->
           <div class="tab-pane fade show active" id="submitPane" role="tabpanel">
-            <div class="card card-pastel p-4 p-md-5">
-              <h2 class="h5 fw-semibold mb-3">Form Pengajuan Keluhan</h2>
+            <div class="glass-card p-4 p-md-5 scroll-reveal">
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0">Form Pengajuan Keluhan</h2>
+                <span class="small" style="color: var(--text-muted);">
+                  <i class="bi bi-shield-check me-1 text-success"></i>Nomor tiket dibuat otomatis
+                </span>
+              </div>
 
               <div id="createTicketAlert" class="d-none mb-3"></div>
 
               <form id="createTicketForm" novalidate>
                 <div class="row g-3">
                   <div class="col-md-6">
-                    <label for="reporterName" class="form-label fw-medium">Nama Pelapor</label>
+                    <label for="reporterName" class="form-label fw-medium small">Nama Pelapor</label>
                     <input
                       type="text"
                       class="form-control"
@@ -150,7 +319,7 @@
                     />
                   </div>
                   <div class="col-md-6">
-                    <label for="reporterContact" class="form-label fw-medium">Kontak / Email</label>
+                    <label for="reporterContact" class="form-label fw-medium small">Kontak / Email</label>
                     <input
                       type="text"
                       class="form-control"
@@ -160,7 +329,7 @@
                     />
                   </div>
                   <div class="col-md-6">
-                    <label for="ticketCategory" class="form-label fw-medium">Kategori Layanan</label>
+                    <label for="ticketCategory" class="form-label fw-medium small">Kategori Layanan</label>
                     <select class="form-select" id="ticketCategory" required>
                       <option value="">Pilih kategori...</option>
                       <option value="Jaringan &amp; Internet">Jaringan &amp; Internet</option>
@@ -171,7 +340,7 @@
                     </select>
                   </div>
                   <div class="col-md-6">
-                    <label for="ticketTitle" class="form-label fw-medium">Judul Keluhan</label>
+                    <label for="ticketTitle" class="form-label fw-medium small">Judul Keluhan</label>
                     <input
                       type="text"
                       class="form-control"
@@ -181,7 +350,7 @@
                     />
                   </div>
                   <div class="col-12">
-                    <label for="ticketDescription" class="form-label fw-medium">Deskripsi Detail</label>
+                    <label for="ticketDescription" class="form-label fw-medium small">Deskripsi Detail</label>
                     <textarea
                       class="form-control"
                       id="ticketDescription"
@@ -193,7 +362,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end mt-4">
-                  <button type="submit" class="btn btn-pastel-primary px-4" id="submitTicketBtn">
+                  <button type="submit" class="btn btn-coral px-4 py-2" id="submitTicketBtn">
                     <i class="bi bi-send me-1"></i>Kirim Pengaduan
                   </button>
                 </div>
@@ -203,8 +372,8 @@
 
           <!-- Tab 2: Pencarian & Pelacakan Tiket -->
           <div class="tab-pane fade" id="trackPane" role="tabpanel">
-            <div class="card card-pastel p-4 p-md-5">
-              <h2 class="h5 fw-semibold mb-3">Pencarian &amp; Pelacakan Tiket</h2>
+            <div class="glass-card p-4 p-md-5 scroll-reveal">
+              <h2 class="h5 fw-bold mb-3">Pencarian &amp; Pelacakan Tiket</h2>
 
               <form id="trackTicketForm" class="row g-2 mb-4">
                 <div class="col-sm-9">
@@ -212,12 +381,12 @@
                     type="text"
                     class="form-control"
                     id="trackTicketCode"
-                    placeholder="Masukkan kode tiket (contoh: TKT-20261211-XXXX)"
+                    placeholder="Masukkan kode tiket (contoh: TKT-20261213-XXXX)"
                     required
                   />
                 </div>
                 <div class="col-sm-3 d-grid">
-                  <button type="submit" class="btn btn-pastel-primary">
+                  <button type="submit" class="btn btn-plum">
                     <i class="bi bi-search me-1"></i>Lacak Tiket
                   </button>
                 </div>
@@ -226,43 +395,50 @@
               <div id="trackTicketAlert" class="d-none mb-3"></div>
 
               <div id="trackTicketResult" class="d-none">
-                <div class="border rounded-3 p-3 p-md-4 bg-light-subtle mb-4">
+                <div class="rounded-4 p-3 p-md-4 mb-4" style="background: rgba(255,255,255,0.65); border: 1px solid var(--glass-border);">
                   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                     <div>
-                      <span class="text-muted small d-block">Kode Tiket</span>
+                      <span class="small d-block" style="color: var(--text-muted);">Kode Tiket</span>
                       <h3 class="h5 fw-bold mb-0" id="resultTicketCode"></h3>
                     </div>
-                    <div id="resultStatusBadge"></div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                      <div id="resultSlaBadge"></div>
+                      <div id="resultStatusBadge"></div>
+                    </div>
                   </div>
-                  <hr />
-                  <h4 class="h6 fw-semibold mb-1" id="resultTicketTitle"></h4>
-                  <p class="text-muted small mb-3" id="resultTicketDescription"></p>
+                  <hr style="border-color: var(--glass-border);" />
+                  <h4 class="h6 fw-bold mb-1" id="resultTicketTitle"></h4>
+                  <p class="small mb-3" style="color: var(--text-muted);" id="resultTicketDescription"></p>
                   <div class="row g-2 small">
                     <div class="col-sm-6">
-                      <span class="text-muted">Pelapor:</span>
+                      <span style="color: var(--text-muted);">Pelapor:</span>
                       <span class="fw-medium" id="resultReporter"></span>
                     </div>
                     <div class="col-sm-6">
-                      <span class="text-muted">Kategori:</span>
+                      <span style="color: var(--text-muted);">Kategori:</span>
                       <span class="fw-medium" id="resultCategory"></span>
                     </div>
                     <div class="col-sm-6">
-                      <span class="text-muted">Agen Penangan:</span>
+                      <span style="color: var(--text-muted);">Agen Penangan:</span>
                       <span class="fw-medium" id="resultAgent"></span>
                     </div>
                     <div class="col-sm-6">
-                      <span class="text-muted">Diperbarui:</span>
+                      <span style="color: var(--text-muted);">Dibuat:</span>
+                      <span class="fw-medium" id="resultCreatedAt"></span>
+                    </div>
+                    <div class="col-sm-6">
+                      <span style="color: var(--text-muted);">Diperbarui:</span>
                       <span class="fw-medium" id="resultUpdatedAt"></span>
                     </div>
                   </div>
-                  <div id="resultResolutionBox" class="alert alert-success mt-3 mb-0 d-none">
+                  <div id="resultResolutionBox" class="alert alert-success mt-3 mb-0 d-none rounded-3">
                     <strong>Catatan Penyelesaian:</strong>
                     <div id="resultResolutionNote" class="mt-1"></div>
                   </div>
                 </div>
 
-                <h4 class="h6 fw-semibold mb-3">
-                  <i class="bi bi-clock-history me-1"></i>Riwayat Aktivitas Tiket
+                <h4 class="h6 fw-bold mb-3">
+                  <i class="bi bi-clock-history me-1" style="color: var(--accent-plum);"></i>Riwayat Aktivitas Tiket
                 </h4>
                 <div id="resultTimeline" class="timeline-list"></div>
               </div>
@@ -273,7 +449,10 @@
     </div>
   </main>
 
+  <!-- Bootstrap 5 -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
