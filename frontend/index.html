@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Helpdesk &amp; Pengaduan Layanan — Portal Pelapor</title>
+  <title>UINSI Campus Helpdesk — Portal Pelapor</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -238,7 +238,7 @@
         <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white" style="width: 34px; height: 34px; background: var(--accent-plum);">
           <i class="bi bi-life-preserver"></i>
         </span>
-        Helpdesk Layanan
+        UINSI Campus Helpdesk
       </a>
       <div class="d-flex gap-2">
         <a href="index.html" class="btn btn-sm btn-plum">
@@ -256,11 +256,11 @@
       <div class="col-lg-9">
         <div class="text-center mb-4">
           <span class="badge rounded-pill px-3 py-2 mb-3 hero-stagger" style="background: rgba(224, 122, 95, 0.14); color: var(--accent-coral-dark); border: 1px solid rgba(224, 122, 95, 0.25);">
-            <i class="bi bi-stars me-1"></i>Layanan Pengaduan Terpadu
+            <i class="bi bi-stars me-1"></i>Layanan Civitas Akademika UINSI Samarinda
           </span>
-          <h1 class="display-6 fw-bold mb-2 hero-stagger">Sistem Helpdesk &amp; Pengaduan Layanan</h1>
+          <h1 class="display-6 fw-bold mb-2 hero-stagger">UINSI Campus Helpdesk</h1>
           <p class="mb-0 hero-stagger" style="color: var(--text-muted);">
-            Ajukan keluhan baru dengan cepat atau pantau progres penanganan tiket beserta indikator SLA secara real-time.
+            Portal Pengaduan &amp; Layanan Fasilitas Civitas Akademika UINSI Samarinda
           </p>
         </div>
 
@@ -309,12 +309,12 @@
               <form id="createTicketForm" novalidate>
                 <div class="row g-3">
                   <div class="col-md-6">
-                    <label for="reporterName" class="form-label fw-medium small">Nama Pelapor</label>
+                    <label for="reporterName" class="form-label fw-medium small">Nama Mahasiswa / Civitas (Nama &amp; NIM)</label>
                     <input
                       type="text"
                       class="form-control"
                       id="reporterName"
-                      placeholder="Contoh: Siti Aminah"
+                      placeholder="Contoh: Ahmad Fauzi (2441919001)"
                       required
                     />
                   </div>
@@ -324,7 +324,7 @@
                       type="text"
                       class="form-control"
                       id="reporterContact"
-                      placeholder="Contoh: siti@example.com / 0812xxxx"
+                      placeholder="Contoh: mahasiswa@student.uinsi.ac.id / 0812xxxx"
                       required
                     />
                   </div>
@@ -332,11 +332,10 @@
                     <label for="ticketCategory" class="form-label fw-medium small">Kategori Layanan</label>
                     <select class="form-select" id="ticketCategory" required>
                       <option value="">Pilih kategori...</option>
-                      <option value="Jaringan &amp; Internet">Jaringan &amp; Internet</option>
-                      <option value="Perangkat Keras (Hardware)">Perangkat Keras (Hardware)</option>
-                      <option value="Aplikasi &amp; Sistem">Aplikasi &amp; Sistem</option>
-                      <option value="Akun &amp; Akses">Akun &amp; Akses</option>
-                      <option value="Lainnya">Lainnya</option>
+                      <option value="SIAKAD &amp; Sistem Akademik">SIAKAD &amp; Sistem Akademik</option>
+                      <option value="Wi-Fi &amp; Jaringan Kampus">Wi-Fi &amp; Jaringan Kampus</option>
+                      <option value="Fasilitas Ruang Kuliah &amp; Gedung">Fasilitas Ruang Kuliah &amp; Gedung</option>
+                      <option value="Layanan Administrasi Umum">Layanan Administrasi Umum</option>
                     </select>
                   </div>
                   <div class="col-md-6">
@@ -448,6 +447,12 @@
       </div>
     </div>
   </main>
+
+  <footer class="py-4 text-center small" style="color: var(--text-muted);">
+    <div class="container">
+      UINSI Campus Helpdesk &bull; Universitas Islam Negeri Sultan Aji Muhammad Idris Samarinda
+    </div>
+  </footer>
 
   <!-- Bootstrap 5 -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
